@@ -21,6 +21,9 @@ index of official bundles.
     bump [TAG]    Require x-lang release TAG in the bundle in this directory,
                   the release of this x when none is named: the
                   (requires-release ...) row of its bundle.xon is rewritten
+    release TAG   Write the bundle in this directory into dist/ as release TAG:
+                  its tarball, the tarball's digest, and the bundle.pin.xon
+                  an install reads
 
     -d, --dir DIR  The bundles directory, in place of the one this x reads
         --library  With new: a library, a bundle with no entry
@@ -38,6 +41,7 @@ x -l bundle -- remove gfx
 x -l bundle -- check                        # the bundle in this directory
 x -l bundle -- bump                         # require the release of this x
 x -l bundle -- bump v0.66.0                 # require that release
+x -l bundle -- release v0.1.0               # dist/x-bundle-v0.1.0.tar.gz and its pin
 ```
 
 ## What new writes
@@ -130,6 +134,25 @@ another row, is refused and the file is left alone.
 x-lang's `bundle-bump.yml` workflow runs it: called on a schedule, it opens
 a pull request that moves a bundle to the latest release, and starts the
 bundle's CI on it.
+
+## What release writes
+
+`release TAG` writes the bundle in the directory it is run from into
+`dist/` as the three files an install reads, named for its repository:
+
+    dist/REPO-TAG.tar.gz          the bundle
+    dist/REPO-TAG.tar.gz.sha256   its SHA-256, as shasum prints it
+    dist/bundle.pin.xon           its name, the tag, the digest and the
+                                  tarball's URL
+
+The repository is the `(repository "OWNER/REPO")` row of `bundle.xon`, and
+the URL is that repository's GitHub release for the tag. The tarball holds
+`bundle.xon`, `lib/`, the payload, and `LICENSE` and `README.md` where the
+bundle has them, under `REPO-TAG/`, with a file `version` holding the tag.
+It is packed from the directory as it is, and says each path it packs; a
+name starting with `.` is left out. Members carry no time or owner, so the
+same files give the same bytes. Publishing the three files at that release
+is left to the author.
 
 ## The index
 

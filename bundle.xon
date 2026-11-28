@@ -9,3 +9,5 @@
 (requires-release "v0.65.0")
 
 (entry run)
+
+(repository "jonruttan/x-bundle")
