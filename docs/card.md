@@ -8,7 +8,7 @@ x -l bundle -- install WHAT               # install it and what it requires
 x -l bundle -- list                       # the installed bundles
 x -l bundle -- remove NAME                # remove one
 x -l bundle -- check                      # check the bundle in this directory
-x -l bundle -- bump [TAG]                 # require x-lang TAG, or this x's release
+x -l bundle -- bump [TAG]                 # require x-lang TAG, else this x's
 x -l bundle -- -V -> x-bundle 0.1.0
 x -l bundle -- -h | sed 1q -> Usage: x bundle COMMAND [ARG] [OPTIONS]
 x -l bundle -- frob 2>&1 | grep '^bundle:' -> bundle: no such command: frob
