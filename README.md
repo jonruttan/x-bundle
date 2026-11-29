@@ -18,6 +18,9 @@ index of official bundles.
     remove NAME   Remove an installed bundle
     check         Check the bundle in this directory: its specs, the linter,
                   its documentation's examples, one meaning a global name
+    bump [TAG]    Require x-lang release TAG in the bundle in this directory,
+                  the release of this x when none is named: the
+                  (requires-release ...) row of its bundle.xon is rewritten
 
     -d, --dir DIR  The bundles directory, in place of the one this x reads
         --library  With new: a library, a bundle with no entry
@@ -33,6 +36,8 @@ x -l bundle -- install .                    # the bundle in this directory
 x -l bundle -- list
 x -l bundle -- remove gfx
 x -l bundle -- check                        # the bundle in this directory
+x -l bundle -- bump                         # require the release of this x
+x -l bundle -- bump v0.66.0                 # require that release
 ```
 
 ## What new writes
@@ -109,6 +114,22 @@ and are run as they are: a bundle carries no copy of them and no script to
 reach them. A bundle with no `tests/harness.x` is given the boot and its
 roots; its specs import what they use. The generated harness is written
 under `tests/lib/`, which a bundle leaves out of its repository.
+
+## What bump does
+
+`bump` moves the bundle in the directory it is run from to another x-lang
+release: the `(requires-release "TAG")` row of its `bundle.xon` is rewritten,
+and every other byte of the file is left as it was. With no `TAG` it is the
+release this x was installed as; an x built in a checkout carries no stamp,
+and is asked to name one.
+
+The row is on a line of its own, written `(requires-release "TAG")`, which
+is how the shared CI reads it. One that shares its line, with a comment or
+another row, is refused and the file is left alone.
+
+x-lang's `bundle-bump.yml` workflow runs it: called on a schedule, it opens
+a pull request that moves a bundle to the latest release, and starts the
+bundle's CI on it.
 
 ## The index
 

@@ -9,6 +9,7 @@
 ; @license MIT No Attribution (MIT-0)
 (module bundle/cli)
 
+(import bundle/bump bump!)
 (import bundle/check check!)
 (import x/sys/opts)
 (import x/sys/posix)
@@ -20,7 +21,7 @@
 
 (def bundle-options
   (Opts declare "x bundle" "COMMAND [ARG] [OPTIONS]"
-    "Start, check, install, list and remove x bundles."
+    "Start, check, bump, install, list and remove x bundles."
     (list (Opts text "Commands:")
           (Opts text "  new NAME      Start a bundle in the directory NAME: its bundle.xon, one")
           (Opts text "                module, one spec and a README")
@@ -31,6 +32,9 @@
           (Opts text "  remove NAME   Remove an installed bundle")
           (Opts text "  check         Check the bundle in this directory: its specs, the linter,")
           (Opts text "                its documentation's examples, one meaning a global name")
+          (Opts text "  bump [TAG]    Require x-lang release TAG in the bundle in this directory,")
+          (Opts text "                the release of this x when none is named: the")
+          (Opts text "                (requires-release ...) row of its bundle.xon is rewritten")
           (Opts text "")
           (Opts text "Options:")
           (Opts arg "-d" "--dir" "DIR" "The bundles directory, in place of the one this x reads")
@@ -71,6 +75,16 @@
           (%say 2 "bundle: this x carries no release stamp: add (requires-release \"VERSION\") to bundle.xon\n")
           ())))))
 
+; The bundle in the directory this runs in moved to release, saying the
+; release it requires and the one it did.
+(def %bump
+  (fn (_ release)
+    (let ((r (bump! (Sys getcwd) release)))
+      (%say 1
+        (if (str=? (first r) (rest r))
+          (Str8 append "bundle: already requires x-lang " (rest r) "\n")
+          (Str8 append "bundle: requires x-lang " (rest r) " (was " (first r) ")\n"))))))
+
 (def bundle-main
   (fn (_ args)
     (def o (Opts parse bundle-options args))
@@ -102,6 +116,10 @@
           (guard (e (do (%say 2 (Str8 append (Err text e) "\n")) 1))
             (if (check! (Sys getcwd)) 0 1))
           (%refuse "check takes no operands")))
+      ((str=? command "bump")
+        (if (< (List length operands) 2)
+          (%run (fn (_) (%bump (if (null? operands) () (first operands)))))
+          (%refuse "bump takes one release, or none")))
       (#t (%refuse (Str8 append "no such command: " command))))))
 
 (provide bundle/cli bundle-main bundle-options bundle-version)
