@@ -41,7 +41,7 @@ x -l bundle -- remove gfx
 x -l bundle -- check                        # the bundle in this directory
 x -l bundle -- bump                         # require the release of this x
 x -l bundle -- bump v0.66.0                 # require that release
-x -l bundle -- release v0.1.0               # dist/x-bundle-v0.1.0.tar.gz and its pin
+x -l bundle -- release v0.1.0               # its tarball and pin, in dist/
 ```
 
 ## What new writes
