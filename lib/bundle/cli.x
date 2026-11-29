@@ -16,12 +16,13 @@
 (import x/type/err)
 (import bundle/install bundles-dir install! installed remove!)
 (import bundle/new new! running-release)
+(import bundle/release release!)
 
 (def bundle-version "0.1.0")
 
 (def bundle-options
   (Opts declare "x bundle" "COMMAND [ARG] [OPTIONS]"
-    "Start, check, bump, install, list and remove x bundles."
+    "Start, check, bump, release, install, list and remove x bundles."
     (list (Opts text "Commands:")
           (Opts text "  new NAME      Start a bundle in the directory NAME: its bundle.xon, one")
           (Opts text "                module, one spec and a README")
@@ -35,6 +36,9 @@
           (Opts text "  bump [TAG]    Require x-lang release TAG in the bundle in this directory,")
           (Opts text "                the release of this x when none is named: the")
           (Opts text "                (requires-release ...) row of its bundle.xon is rewritten")
+          (Opts text "  release TAG   Write the bundle in this directory into dist/ as release TAG:")
+          (Opts text "                its tarball, the tarball's digest, and the bundle.pin.xon")
+          (Opts text "                an install reads")
           (Opts text "")
           (Opts text "Options:")
           (Opts arg "-d" "--dir" "DIR" "The bundles directory, in place of the one this x reads")
@@ -120,6 +124,12 @@
         (if (< (List length operands) 2)
           (%run (fn (_) (%bump (if (null? operands) () (first operands)))))
           (%refuse "bump takes one release, or none")))
+      ((str=? command "release")
+        (if (= (List length operands) 1)
+          (%run (fn (_)
+                  (List for-each (fn (_ p) (%say 1 (Str8 append "bundle: wrote " p "\n")))
+                    (release! (Sys getcwd) (first operands) (Str8 append (Sys getcwd) "/dist")))))
+          (%refuse "release takes one tag")))
       (#t (%refuse (Str8 append "no such command: " command))))))
 
 (provide bundle/cli bundle-main bundle-options bundle-version)

@@ -9,6 +9,8 @@ x -l bundle -- list                       # the installed bundles
 x -l bundle -- remove NAME                # remove one
 x -l bundle -- check                      # check the bundle in this directory
 x -l bundle -- bump [TAG]                 # require x-lang TAG, else this x's
+
+x -l bundle -- release TAG                # write it into dist/ as release TAG
 x -l bundle -- -V -> x-bundle 0.1.0
 x -l bundle -- -h | sed 1q -> Usage: x bundle COMMAND [ARG] [OPTIONS]
 x -l bundle -- frob 2>&1 | grep '^bundle:' -> bundle: no such command: frob
@@ -153,6 +155,29 @@ bundle: already requires x-lang v0.2.0
 | no `TAG`               | the release of this x; refused with no stamp     |
 | the row                | `(requires-release "TAG")` on a line of its own  |
 | the rest of the file   | left as it is                                    |
+
+## Release
+
+```bundle
+bundle new demo > /dev/null
+cd demo && printf '(repository "alice/x-demo")\n' >> bundle.xon
+bundle release v1 > /dev/null && ls dist
+```
+
+```output
+bundle.pin.xon
+x-demo-v1.tar.gz
+x-demo-v1.tar.gz.sha256
+```
+
+| `release TAG` writes   | Is                                               |
+|------------------------|--------------------------------------------------|
+| `REPO-TAG.tar.gz`      | `bundle.xon`, `lib/`, the payload, `LICENSE` and |
+|                        | `README.md`, and `version` holding the tag       |
+| `REPO-TAG.tar.gz.sha256` | its digest, as shasum prints it                |
+| `bundle.pin.xon`       | the name, the tag, the digest and the URL        |
+| `(repository "O/R")`   | the repository, read from `bundle.xon`           |
+| a name starting `.`    | left out of the tarball                          |
 
 ## More
 
