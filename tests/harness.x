@@ -13,6 +13,8 @@
 (import bundle/cli bundle-main)
 (import bundle/new new! running-release release-tag)
 (import bundle/check spec-verdict known-failures)
+(import bundle/bump bump! bump-text)
+(import x/codec/xon)
 ;
 ; spec-host! lays the fixture tarballs out as github.com lays out releases,
 ; under a directory of this process, writes an index of them, and points
