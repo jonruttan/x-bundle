@@ -6,7 +6,7 @@
 ; platform's pin tool and, on a first fetch, Http.
 (dialect he)
 
-(requires-release "v0.67.0")
+(requires-release "v0.68.0")
 
 (entry run)
 
