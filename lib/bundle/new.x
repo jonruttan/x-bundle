@@ -2,8 +2,8 @@
 ;
 ; ## lib/bundle/new.x -- a new bundle's first files
 ;
-; @description Writes the four files a bundle starts from: its declaration,
-;   one module, one spec and a README.
+; @description Writes the files a bundle starts from: its declaration,
+;   one module, one spec, a README and a .gitignore.
 ; @author [Jon Ruttan](jonruttan@gmail.com)
 ; @copyright 2026 Jon Ruttan
 ; @license MIT No Attribution (MIT-0)
@@ -15,6 +15,7 @@
 
 (import x/sys/file)
 (import x/type/err)
+(import bundle/index ref-parts)
 
 (def %bad (fn (_ text) (error (Str8 append "bundle: " text))))
 
@@ -68,14 +69,18 @@
       (%all-in? "abcdefghijklmnopqrstuvwxyz" (Str8 sub 0 1 name))
       #f)))
 
+; bundle.xon: a comment, then its rows a blank line apart, a row whose value
+; is nil left out.
 (def %declaration
-  (fn (_ name library? release)
-    (Str8 append
-      "; bundle.xon -- what this bundle is.\n\n"
-      "(name \"" name "\")\n\n"
-      "(dialect he)\n\n"
-      (if (null? release) "" (Str8 append "(requires-release \"" release "\")\n"))
-      (if library? "" (if (null? release) "(entry run)\n" "\n(entry run)\n")))))
+  (fn (_ name library? release repository)
+    (List fold
+      (fn (_ text row) (if (null? row) text (Str8 append text "\n" row "\n")))
+      "; bundle.xon -- what this bundle is.\n"
+      (list (Str8 append "(name \"" name "\")")
+            "(dialect he)"
+            (if (null? release) () (Str8 append "(requires-release \"" release "\")"))
+            (if library? () "(entry run)")
+            (if (null? repository) () (Str8 append "(repository \"" repository "\")"))))))
 
 ; The module: for a library NAME/NAME, for an application the entry
 ; NAME/run, whose main says the same thing and exits.
@@ -125,17 +130,24 @@
         (Str8 append "\n```x\n(import " name "/" name " " name "-hello)\n```\n")
         ""))))
 
-; The four files of a new bundle called name, in the directory parent/name,
-; which must not exist: bundle.xon, its module under lib/name, a spec under
-; tests/specs and a README. release is what its (requires-release ...) row
-; names, the row left out when it is nil. Answers the directory.
+; What git leaves out: the harness check writes under tests/lib and the
+; files release writes under dist.
+(def %ignore "tests/lib/\ndist/\n")
+
+; The files of a new bundle called name, in the directory parent/name, which
+; must not exist: bundle.xon, its module under lib/name, a spec under
+; tests/specs, a README and a .gitignore. release is what its
+; (requires-release ...) row names and repository its (repository ...) row,
+; OWNER/REPO, each row left out when it is nil. Answers the directory.
 (def new!
-  (fn (_ name library? parent release)
+  (fn (_ name library? parent release repository)
     (let ((dir (%join parent name)))
       (match
         ((not (%name? name))
           (%bad (Str8 append "not a bundle's name: " name
                   " (lower-case letters, digits and hyphens, a letter first)")))
+        ((if (null? repository) #f (not (= (List length (ref-parts repository)) 2)))
+          (%bad (Str8 append "not an OWNER/REPO: " repository)))
         ((File exists? dir) (%bad (Str8 append dir " is already there")))
         (#t
           (do
@@ -144,11 +156,12 @@
             (File mkdir (%join dir (Str8 append "lib/" name)))
             (File mkdir (%join dir "tests"))
             (File mkdir (%join dir "tests/specs"))
-            (File write-all (%join dir "bundle.xon") (%declaration name library? release))
+            (File write-all (%join dir "bundle.xon") (%declaration name library? release repository))
             (File write-all (%join dir (Str8 append "lib/" name "/" (if library? name "run") ".x"))
               (%module name library?))
             (File write-all (%join dir (Str8 append "tests/specs/" name ".spec.md")) (%spec name library?))
             (File write-all (%join dir "README.md") (%readme name library?))
+            (File write-all (%join dir ".gitignore") %ignore)
             dir))))))
 
 (provide bundle/new new! running-release release-tag)

@@ -27,6 +27,8 @@ index of official bundles.
 
     -d, --dir DIR  The bundles directory, in place of the one this x reads
         --library  With new: a library, a bundle with no entry
+        --repository OWNER/REPO
+                   With new: the repository it is kept in, which release reads
     -V, --version  Print the version and exit
     -h, --help     Print this help and exit
 
@@ -46,19 +48,24 @@ x -l bundle -- release v0.1.0               # its tarball and pin, in dist/
 
 ## What new writes
 
-`new NAME` makes the directory `NAME` with the four files a bundle starts
-from:
+`new NAME` makes the directory `NAME` with the files a bundle starts from:
 
     NAME/bundle.xon                  its name, (dialect he), the release of this x
     NAME/lib/NAME/run.x              the entry: a main that prints and exits
     NAME/tests/specs/NAME.spec.md    one spec, of what the module says
     NAME/README.md
+    NAME/.gitignore                  tests/lib/, which check writes, and dist/,
+                                     which release writes
 
 `--library` starts a library: no `(entry run)`, and the module is
 `lib/NAME/NAME.x`. A name is lower-case letters, digits and hyphens, a letter
 first. The release declared is the one this x was installed as; an x built
 past a release declares that release, and one with no stamp, a checkout,
 leaves the row out and says so.
+
+`--repository OWNER/REPO` names the repository the bundle is kept in, as its
+`(repository "OWNER/REPO")` row, which `release` reads. Without it the row is
+left out, and `release` refuses until it is added.
 
 ## What install does
 

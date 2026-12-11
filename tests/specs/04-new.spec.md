@@ -1,7 +1,7 @@
 # New
 @weight 2
 
-bundle/new: the four files a bundle starts from.
+bundle/new: the files a bundle starts from.
 
 ## the files
 
@@ -10,7 +10,7 @@ bundle/new: the four files a bundle starts from.
 ```bundle
 (spec-clear! (Str8 append spec-root "/new"))
 (spec-mkdirs (Str8 append spec-root "/new"))
-(def dir (new! "my-app" #f (Str8 append spec-root "/new") "v0.62.0"))
+(def dir (new! "my-app" #f (Str8 append spec-root "/new") "v0.62.0" ()))
 (def at (fn (_ f) (File read-all (Str8 append dir "/" f))))
 (write (list (Str8 ends? "/new/my-app" dir)
              (at "bundle.xon")
@@ -27,7 +27,7 @@ bundle/new: the four files a bundle starts from.
 ```bundle
 (spec-clear! (Str8 append spec-root "/new"))
 (spec-mkdirs (Str8 append spec-root "/new"))
-(def dir (new! "kit" #t (Str8 append spec-root "/new") "v0.62.0"))
+(def dir (new! "kit" #t (Str8 append spec-root "/new") "v0.62.0" ()))
 (def at (fn (_ f) (File read-all (Str8 append dir "/" f))))
 (write (list (Str8 includes? "(entry" (at "bundle.xon"))
              (File exists? (Str8 append dir "/lib/kit/run.x"))
@@ -37,13 +37,25 @@ bundle/new: the four files a bundle starts from.
 ---
     (#f #f #t #t)
 
+### a repository: its row last; and what git leaves out
+
+```bundle
+(spec-clear! (Str8 append spec-root "/new"))
+(spec-mkdirs (Str8 append spec-root "/new"))
+(def dir (new! "kit" #t (Str8 append spec-root "/new") () "alice/x-kit"))
+(def at (fn (_ f) (File read-all (Str8 append dir "/" f))))
+(write (list (at "bundle.xon") (at ".gitignore")))
+```
+---
+    ("; bundle.xon -- what this bundle is.\n\n(name \"kit\")\n\n(dialect he)\n\n(repository \"alice/x-kit\")\n" "tests/lib/\ndist/\n")
+
 ### what it starts installs, and its module says what its spec expects
 
 ```bundle
 (def bundles (spec-host!))
 (spec-clear! (Str8 append spec-root "/new"))
 (spec-mkdirs (Str8 append spec-root "/new"))
-(def dir (new! "kit" #t (Str8 append spec-root "/new") ()))
+(def dir (new! "kit" #t (Str8 append spec-root "/new") () ()))
 (def path (install! dir bundles))
 (import-path! (Str8 append path "/lib"))
 (import kit/kit kit-hello)
@@ -54,20 +66,21 @@ bundle/new: the four files a bundle starts from.
 
 ## refusals
 
-### a name that is not one, and a directory already there
+### a name that is not one, a repository that is not one, and a directory already there
 
 ```bundle
 (spec-clear! (Str8 append spec-root "/new"))
 (spec-mkdirs (Str8 append spec-root "/new/taken"))
 (def in (Str8 append spec-root "/new"))
-(write (list (spec-raise (fn (_) (new! "My_App" #f in ())))
-             (spec-raise (fn (_) (new! "9lives" #f in ())))
-             (spec-raise (fn (_) (new! "" #f in ())))
-             (Str8 ends? "/new/taken is already there" (spec-raise (fn (_) (new! "taken" #f in ()))))
+(write (list (spec-raise (fn (_) (new! "My_App" #f in () ())))
+             (spec-raise (fn (_) (new! "9lives" #f in () ())))
+             (spec-raise (fn (_) (new! "" #f in () ())))
+             (spec-raise (fn (_) (new! "ok" #f in () "o")))
+             (Str8 ends? "/new/taken is already there" (spec-raise (fn (_) (new! "taken" #f in () ()))))
              (File list-dir in)))
 ```
 ---
-    ("bundle: not a bundle's name: My_App (lower-case letters, digits and hyphens, a letter first)" "bundle: not a bundle's name: 9lives (lower-case letters, digits and hyphens, a letter first)" "bundle: not a bundle's name:  (lower-case letters, digits and hyphens, a letter first)" #t ("taken"))
+    ("bundle: not a bundle's name: My_App (lower-case letters, digits and hyphens, a letter first)" "bundle: not a bundle's name: 9lives (lower-case letters, digits and hyphens, a letter first)" "bundle: not a bundle's name:  (lower-case letters, digits and hyphens, a letter first)" "bundle: not an OWNER/REPO: o" #t ("taken"))
 
 ## the release a new bundle declares
 

@@ -23,6 +23,7 @@ x -l bundle -- frob 2>/dev/null; echo $? -> 2
 |------------------------|--------------------------------------------------|
 | `-d DIR` `--dir DIR`   | the bundles directory, not the one this x reads  |
 | `--library`            | with `new`: a library, a bundle with no entry    |
+| `--repository O/R`     | with `new`: its `(repository "O/R")` row         |
 | `-V` `--version`       | print the version and exit                       |
 | `-h` `--help`          | print the help and exit                          |
 
@@ -44,6 +45,7 @@ find demo -type f | LC_ALL=C sort
 
 ```output
 bundle: started ./demo
+demo/.gitignore
 demo/README.md
 demo/bundle.xon
 demo/lib/demo/run.x
@@ -59,6 +61,7 @@ find kit -type f | LC_ALL=C sort
 
 ```output
 bundle: started ./kit
+kit/.gitignore
 kit/README.md
 kit/bundle.xon
 kit/lib/kit/kit.x
@@ -72,6 +75,7 @@ kit/tests/specs/kit.spec.md
 | `lib/NAME/NAME.x`      | with `--library`, the module, and no entry       |
 | `tests/specs/NAME.spec.md` | one spec, of what the module says            |
 | `README.md`            | how to install and run it                        |
+| `.gitignore`           | `tests/lib/`, which check writes, and `dist/`    |
 | a name                 | lower-case letters, digits, hyphens; a letter    |
 |                        | first                                            |
 
@@ -159,9 +163,8 @@ bundle: already requires x-lang v0.2.0
 ## Release
 
 ```bundle
-bundle new demo > /dev/null
-cd demo && printf '(repository "alice/x-demo")\n' >> bundle.xon
-bundle release v1 > /dev/null && ls dist
+bundle new --repository alice/x-demo demo > /dev/null
+cd demo && bundle release v1 > /dev/null && ls dist
 ```
 
 ```output
