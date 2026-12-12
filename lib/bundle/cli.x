@@ -43,6 +43,7 @@
           (Opts text "Options:")
           (Opts arg "-d" "--dir" "DIR" "The bundles directory, in place of the one this x reads")
           (Opts flag "--library" "With new: a library, a bundle with no entry")
+          (Opts arg "--repository" "OWNER/REPO" "With new: the repository it is kept in, which release reads")
           (Opts flag "-V" "--version" "Print the version and exit")
           (Opts flag "-h" "--help" "Print this help and exit"))
     (pair (lit help) #f)))
@@ -69,12 +70,13 @@
 
 ; A bundle called name started under the directory this runs in, declaring
 ; the release of this x. An x with no release stamp leaves the row out, and
-; says so, since the shared CI reads it.
+; says so, since the shared CI reads it. repository, OWNER/REPO or nil, is
+; where it is kept.
 (def %new
-  (fn (_ name library?)
+  (fn (_ name library? repository)
     (let ((release (running-release)))
       (do
-        (%say 1 (Str8 append "bundle: started " (new! name library? "." release) "\n"))
+        (%say 1 (Str8 append "bundle: started " (new! name library? "." release repository) "\n"))
         (if (null? release)
           (%say 2 "bundle: this x carries no release stamp: add (requires-release \"VERSION\") to bundle.xon\n")
           ())))))
@@ -103,7 +105,7 @@
       ((null? words) (%refuse "no command"))
       ((str=? command "new")
         (if (= (List length operands) 1)
-          (%run (fn (_) (%new (first operands) (Opts on? o "--library"))))
+          (%run (fn (_) (%new (first operands) (Opts on? o "--library") (Opts value o "--repository"))))
           (%refuse "new takes one bundle's name")))
       ((str=? command "install")
         (if (= (List length operands) 1)
