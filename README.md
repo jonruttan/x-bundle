@@ -28,7 +28,7 @@ index of official bundles.
     -d, --dir DIR  The bundles directory, in place of the one this x reads
         --library  With new: a library, a bundle with no entry
         --repository OWNER/REPO
-                   With new: the repository it is kept in, which release reads
+                   With new or release: the repository it is kept in
     -V, --version  Print the version and exit
     -h, --help     Print this help and exit
 
@@ -152,9 +152,10 @@ bundle's CI on it.
     dist/bundle.pin.xon           its name, the tag, the digest and the
                                   tarball's URL
 
-The repository is the `(repository "OWNER/REPO")` row of `bundle.xon`, and
-the URL is that repository's GitHub release for the tag. The tarball holds
-`bundle.xon`, `lib/`, the payload, and `LICENSE` and `README.md` where the
+The repository is the one `--repository OWNER/REPO` gives, else the
+`(repository "OWNER/REPO")` row of `bundle.xon`; given both, they must
+agree. The URL is that repository's GitHub release for the tag. The tarball
+holds `bundle.xon`, `lib/`, the payload, and `LICENSE` and `README.md` where the
 bundle has them, under `REPO-TAG/`, with a file `version` holding the tag.
 It is packed from the directory as it is, and says each path it packs; a
 name starting with `.` is left out. Members carry no time or owner, so the

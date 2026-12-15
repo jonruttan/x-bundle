@@ -22,8 +22,9 @@
 ; neither a file nor a directory are left out. Members are sorted and carry
 ; no time or owner, so the same files give the same bytes.
 ;
-; The repository is the (repository "OWNER/REPO") row of bundle.xon: a
-; bundle's name says nothing of where it is kept. The tarball's URL is that
+; The repository is the one given, else the (repository "OWNER/REPO") row of
+; bundle.xon: a bundle's name says nothing of where it is kept. A CI run
+; gives the repository it runs in. The tarball's URL is that
 ; repository's release for the tag, under X_BUNDLE_HOST where it is set,
 ; as an install reads it.
 (module bundle/release)
@@ -50,14 +51,18 @@
       (if (null? row) ()
         (if (pair? (rest row)) (if (str? (first (rest row))) (first (rest row)) ()) ())))))
 
-; The OWNER/REPO the (repository ...) row names.
+; The OWNER/REPO given, else the one the (repository ...) row names. Both
+; there and differing is refused.
 (def %repository
-  (fn (_ forms)
-    (let ((repo (%row (lit repository) forms)))
-      (match
-        ((null? repo) (%bad "bundle.xon has no (repository \"OWNER/REPO\") row: add the one it is kept in"))
-        ((not (= (List length (ref-parts repo)) 2)) (%bad (Str8 append "not an OWNER/REPO: " repo)))
-        (#t repo)))))
+  (fn (_ forms given)
+    (let ((row (%row (lit repository) forms)))
+      (let ((repo (if (null? given) row given)))
+        (match
+          ((null? repo) (%bad "bundle.xon has no (repository \"OWNER/REPO\") row: add the one it is kept in, or give --repository"))
+          ((not (= (List length (ref-parts repo)) 2)) (%bad (Str8 append "not an OWNER/REPO: " repo)))
+          ((if (null? row) #f (not (str=? row repo)))
+            (%bad (Str8 append "released as " repo ", and bundle.xon names " row)))
+          (#t repo))))))
 
 ; A tag is one name a URL can carry.
 (def %tag?
@@ -127,9 +132,9 @@
 
 ; The release tag of the bundle in dir, written into out: the tarball, its
 ; digest and its pin. Answers the paths written, after saying each path the
-; tarball holds.
+; tarball holds. repository, OWNER/REPO or nil, is where it is kept.
 (def release!
-  (fn (_ dir tag out)
+  (fn (_ dir tag out repository)
     (let ((forms (bundle-manifest dir)))
       (let ((name (declared-name forms)))
         (match
@@ -138,7 +143,7 @@
           ((not (eq? (guard (_ ()) (File ltype (%join dir (Str8 append "lib/" name)))) (lit dir)))
             (%bad (Str8 append "no lib/" name " in " dir ": a bundle's modules are under lib/, in a directory of its name")))
           (#t
-            (let ((repo (%repository forms))
+            (let ((repo (%repository forms repository))
                   (payload (payload-paths forms)))
               (let ((stem (Str8 append (first (rest (ref-parts repo))) "-" tag))
                     (host (let ((h (Sys getenv "X_BUNDLE_HOST"))) (if (null? h) "https://github.com" (if (str=? h "") "https://github.com" h)))))

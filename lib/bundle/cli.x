@@ -43,7 +43,7 @@
           (Opts text "Options:")
           (Opts arg "-d" "--dir" "DIR" "The bundles directory, in place of the one this x reads")
           (Opts flag "--library" "With new: a library, a bundle with no entry")
-          (Opts arg "--repository" "OWNER/REPO" "With new: the repository it is kept in, which release reads")
+          (Opts arg "--repository" "OWNER/REPO" "With new or release: the repository it is kept in")
           (Opts flag "-V" "--version" "Print the version and exit")
           (Opts flag "-h" "--help" "Print this help and exit"))
     (pair (lit help) #f)))
@@ -130,7 +130,8 @@
         (if (= (List length operands) 1)
           (%run (fn (_)
                   (List for-each (fn (_ p) (%say 1 (Str8 append "bundle: wrote " p "\n")))
-                    (release! (Sys getcwd) (first operands) (Str8 append (Sys getcwd) "/dist")))))
+                    (release! (Sys getcwd) (first operands) (Str8 append (Sys getcwd) "/dist")
+                      (Opts value o "--repository")))))
           (%refuse "release takes one tag")))
       (#t (%refuse (Str8 append "no such command: " command))))))
 
