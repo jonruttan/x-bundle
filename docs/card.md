@@ -23,7 +23,7 @@ x -l bundle -- frob 2>/dev/null; echo $? -> 2
 |------------------------|--------------------------------------------------|
 | `-d DIR` `--dir DIR`   | the bundles directory, not the one this x reads  |
 | `--library`            | with `new`: a library, a bundle with no entry    |
-| `--repository O/R`     | with `new`: its `(repository "O/R")` row         |
+| `--repository O/R`     | with `new` or `release`: the repository          |
 | `-V` `--version`       | print the version and exit                       |
 | `-h` `--help`          | print the help and exit                          |
 
@@ -179,7 +179,7 @@ x-demo-v1.tar.gz.sha256
 |                        | `README.md`, and `version` holding the tag       |
 | `REPO-TAG.tar.gz.sha256` | its digest, as shasum prints it                |
 | `bundle.pin.xon`       | the name, the tag, the digest and the URL        |
-| `(repository "O/R")`   | the repository, read from `bundle.xon`           |
+| `--repository O/R`     | the repository, else `bundle.xon`'s row          |
 | a name starting `.`    | left out of the tarball                          |
 
 ## More
