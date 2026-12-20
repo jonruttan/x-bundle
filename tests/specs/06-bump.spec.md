@@ -64,7 +64,40 @@ another release with every other byte kept.
 ---
     ("bundle: bundle.xon's row is not written as (requires-release \"v1\"): move what shares its line" "bundle: bundle.xon's row is not written as (requires-release \"v1\"): move what shares its line" "bundle: bundle.xon's (requires-release ...) row does not name one release" "bundle: bundle.xon's (requires-release ...) row does not name one release")
 
+## mentions
+
+### x-lang's, as release-refs reads them, move; an issue, another release, history and a far name stay
+
+```bundle
+(def text "Paired with x-lang v0.69.0 (`bundle.xon` is the row).\n**x-lang v0.69.0**, declared\nx-lang#527 v0.69.0 is an issue\nx-lang v0.68.0 is older\nonce x-lang v0.69.0 (release-ref: history)\nx-lib-gfx v0.69.0 is another's\nx-lang v0.69.0 and x-lang v0.69.0, v0.69.0\né x-lang — v0.69.0\nx-lang is paired, as this sentence says, with v0.69.0\n")
+(write (bump-mentions text "v0.69.0" "v0.71.0"))
+```
+---
+    "Paired with x-lang v0.71.0 (`bundle.xon` is the row).\n**x-lang v0.71.0**, declared\nx-lang#527 v0.69.0 is an issue\nx-lang v0.68.0 is older\nonce x-lang v0.69.0 (release-ref: history)\nx-lib-gfx v0.69.0 is another's\nx-lang v0.71.0 and x-lang v0.71.0, v0.69.0\né x-lang — v0.71.0\nx-lang is paired, as this sentence says, with v0.69.0\n"
+
 ## a bundle's directory
+
+### its mentions move with the row; .git and what .gitignore names stay
+
+```bundle
+(def dir (Str8 append spec-root "/bump"))
+(spec-clear! dir)
+(spec-mkdirs (Str8 append dir "/docs"))
+(spec-mkdirs (Str8 append dir "/tests/lib"))
+(spec-mkdirs (Str8 append dir "/.git"))
+(File write-all (Str8 append dir "/bundle.xon") "(name \"demo\")\n(requires-release \"v0.69.0\")\n")
+(File write-all (Str8 append dir "/.gitignore") "tests/lib/\n*.tmp\n")
+(def said "on x-lang v0.69.0\n")
+(do (File write-all (Str8 append dir "/README.md") said)
+    (File write-all (Str8 append dir "/docs/a.md") (Str8 append "# a\n" said))
+    (File write-all (Str8 append dir "/tests/lib/check.out") said)
+    (File write-all (Str8 append dir "/.git/note") said))
+(def r (bump! dir "v0.71.0"))
+(write (list r (List map (fn (_ p) (File read-all (Str8 append dir "/" p)))
+                 (list "README.md" "docs/a.md" "tests/lib/check.out" ".git/note"))))
+```
+---
+    (("v0.69.0" . "v0.71.0") ("on x-lang v0.71.0\n" "# a\non x-lang v0.71.0\n" "on x-lang v0.69.0\n" "on x-lang v0.69.0\n"))
 
 ### its bundle.xon is rewritten, and a second bump writes nothing
 
