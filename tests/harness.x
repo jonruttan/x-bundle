@@ -13,7 +13,7 @@
 (import bundle/cli bundle-main)
 (import bundle/new new! running-release release-tag)
 (import bundle/check spec-verdict known-failures)
-(import bundle/bump bump! bump-text)
+(import bundle/bump bump! bump-text bump-mentions)
 (import x/codec/xon)
 (import bundle/release release!)
 ;

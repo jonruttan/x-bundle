@@ -20,7 +20,8 @@ index of official bundles.
                   its documentation's examples, one meaning a global name
     bump [TAG]    Require x-lang release TAG in the bundle in this directory,
                   the release of this x when none is named: the
-                  (requires-release ...) row of its bundle.xon is rewritten
+                  (requires-release ...) row of its bundle.xon is rewritten,
+                  and each other file's mention of the release with it
     release TAG   Write the bundle in this directory into dist/ as release TAG:
                   its tarball, the tarball's digest, and the bundle.pin.xon
                   an install reads
@@ -137,6 +138,14 @@ and is asked to name one.
 The row is on a line of its own, written `(requires-release "TAG")`, which
 is how the shared CI reads it. One that shares its line, with a comment or
 another row, is refused and the file is left alone.
+
+The release the row named moves in the bundle's other files too, where they
+name it as x-lang's: a version with `x-lang` in the 24 characters before it,
+no `#` after the name and no other version between, the rule x-lang's
+`release-refs` check holds them to. A line marked `release-ref: history`
+names a past release on purpose and is left, as are `.git`, the paths
+`.gitignore` names whole, and a file the read does not carry whole, such as
+one holding a NUL.
 
 x-lang's `bundle-bump.yml` workflow runs it: called on a schedule, it opens
 a pull request that moves a bundle to the latest release, and starts the

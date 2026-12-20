@@ -140,9 +140,10 @@ check: documentation examples ok
 ```bundle
 mkdir demo && cd demo
 printf '; kept\n(name "demo")\n(requires-release "v0.1.0")\n' > bundle.xon
+printf 'Paired with x-lang v0.1.0.\n' > README.md
 bundle bump v0.2.0
 bundle bump v0.2.0
-cat bundle.xon
+cat bundle.xon README.md
 ```
 
 ```output
@@ -151,6 +152,7 @@ bundle: already requires x-lang v0.2.0
 ; kept
 (name "demo")
 (requires-release "v0.2.0")
+Paired with x-lang v0.2.0.
 ```
 
 | `bump`                 | Is                                               |
@@ -159,6 +161,7 @@ bundle: already requires x-lang v0.2.0
 | no `TAG`               | the release of this x; refused with no stamp     |
 | the row                | `(requires-release "TAG")` on a line of its own  |
 | the rest of the file   | left as it is                                    |
+| other files            | `x-lang vOLD` moved, as `release-refs` reads it  |
 
 ## Release
 
