@@ -97,7 +97,7 @@ another release with every other byte kept.
                  (list "README.md" "docs/a.md" "tests/lib/check.out" ".git/note"))))
 ```
 ---
-    (("v0.69.0" . "v0.71.0") ("on x-lang v0.71.0\n" "# a\non x-lang v0.71.0\n" "on x-lang v0.69.0\n" "on x-lang v0.69.0\n"))
+    (("v0.69.0" . "v0.71.0") ("on x-lang v0.72.0\n" "# a\non x-lang v0.72.0\n" "on x-lang v0.69.0\n" "on x-lang v0.69.0\n"))
 
 ### its bundle.xon is rewritten, and a second bump writes nothing
 
