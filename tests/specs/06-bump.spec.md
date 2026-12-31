@@ -85,19 +85,19 @@ another release with every other byte kept.
 (spec-mkdirs (Str8 append dir "/docs"))
 (spec-mkdirs (Str8 append dir "/tests/lib"))
 (spec-mkdirs (Str8 append dir "/.git"))
-(File write-all (Str8 append dir "/bundle.xon") "(name \"demo\")\n(requires-release \"v0.69.0\")\n")
+(File write-all (Str8 append dir "/bundle.xon") "(name \"demo\")\n(requires-release \"v0.1.0\")\n")
 (File write-all (Str8 append dir "/.gitignore") "tests/lib/\n*.tmp\n")
-(def said "on x-lang v0.69.0\n")
+(def said "on x-lang v0.1.0\n")
 (do (File write-all (Str8 append dir "/README.md") said)
     (File write-all (Str8 append dir "/docs/a.md") (Str8 append "# a\n" said))
     (File write-all (Str8 append dir "/tests/lib/check.out") said)
     (File write-all (Str8 append dir "/.git/note") said))
-(def r (bump! dir "v0.71.0"))
+(def r (bump! dir "v0.2.0"))
 (write (list r (List map (fn (_ p) (File read-all (Str8 append dir "/" p)))
                  (list "README.md" "docs/a.md" "tests/lib/check.out" ".git/note"))))
 ```
 ---
-    (("v0.69.0" . "v0.71.0") ("on x-lang v0.71.0\n" "# a\non x-lang v0.71.0\n" "on x-lang v0.69.0\n" "on x-lang v0.69.0\n"))
+    (("v0.1.0" . "v0.2.0") ("on x-lang v0.2.0\n" "# a\non x-lang v0.2.0\n" "on x-lang v0.1.0\n" "on x-lang v0.1.0\n"))
 
 ### its bundle.xon is rewritten, and a second bump writes nothing
 
