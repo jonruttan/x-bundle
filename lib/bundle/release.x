@@ -130,6 +130,21 @@
   (fn (_ path)
     (Sha256 hex-n (File read-all path) (Assoc get (lit size) (File stat path)))))
 
+(def %dir? (fn (_ path) (eq? (guard (_ ()) (File ltype path)) (lit dir))))
+
+; Whether forms name an (entry ...), which runs from lib/NAME/. A library has
+; none, and its modules are where their names put them: editor-vi's are
+; editor/vi/..., under lib/editor/.
+(def %entry?
+  (fn (_ forms) (List any? (fn (_ f) (if (pair? f) (eq? (first f) (lit entry)) #f)) forms)))
+
+; Whether the tarball of the bundle in dir would hold a module.
+(def %modules?
+  (fn (_ dir)
+    (if (not (%dir? (%join dir "lib"))) #f
+      (List any? (fn (_ m) (if (null? (rest m)) #f (Str8 ends? ".x" (first m))))
+                 (%members-of dir "" "lib")))))
+
 ; The release tag of the bundle in dir, written into out: the tarball, its
 ; digest and its pin. Answers the paths written, after saying each path the
 ; tarball holds. repository, OWNER/REPO or nil, is where it is kept.
@@ -140,8 +155,10 @@
         (match
           ((null? name) (%bad (Str8 append "no bundle.xon naming a bundle in " dir)))
           ((not (%tag? tag)) (%bad (Str8 append "not a tag: " tag)))
-          ((not (eq? (guard (_ ()) (File ltype (%join dir (Str8 append "lib/" name)))) (lit dir)))
-            (%bad (Str8 append "no lib/" name " in " dir ": a bundle's modules are under lib/, in a directory of its name")))
+          ((if (%entry? forms) (not (%dir? (%join dir (Str8 append "lib/" name)))) #f)
+            (%bad (Str8 append "no lib/" name " in " dir ": a bundle's entry is under lib/, in a directory of its name")))
+          ((not (%modules? dir))
+            (%bad (Str8 append "no module under lib/ in " dir)))
           (#t
             (let ((repo (%repository forms repository))
                   (payload (payload-paths forms)))
