@@ -5,5 +5,6 @@
 ; installs the latest release of the repository NAME's row names; a bundle
 ; needs no row to be installed by its reference or by its pin's URL.
 
+(bundle "cast" "jonruttan/x-cast")
 (bundle "gfx" "jonruttan/x-lib-gfx")
 (bundle "r5rs" "jonruttan/x-r5rs")
