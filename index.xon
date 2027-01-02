@@ -5,6 +5,19 @@
 ; installs the latest release of the repository NAME's row names; a bundle
 ; needs no row to be installed by its reference or by its pin's URL.
 
+(bundle "altaid" "jonruttan/x-altaid")
+(bundle "audio" "jonruttan/x-lib-audio")
 (bundle "cast" "jonruttan/x-cast")
+(bundle "cpu" "jonruttan/x-lib-cpu")
+(bundle "editor" "jonruttan/x-lib-editor")
+(bundle "editor-vi" "jonruttan/x-lib-editor-vi")
 (bundle "gfx" "jonruttan/x-lib-gfx")
+(bundle "hyphen" "jonruttan/x-lib-hyphen")
+(bundle "lib-asm" "jonruttan/x-lib-asm")
+(bundle "mail" "jonruttan/x-lib-mail")
 (bundle "r5rs" "jonruttan/x-r5rs")
+(bundle "serial" "jonruttan/x-lib-serial")
+(bundle "tui" "jonruttan/x-lib-tui")
+(bundle "vt" "jonruttan/x-lib-vt")
+(bundle "window" "jonruttan/x-lib-window")
+(bundle "z80mc" "jonruttan/x-z80mc")

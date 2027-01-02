@@ -28,9 +28,11 @@
 (def %index-path (Str8 append (Bundle root "bundle") "/index.xon"))
 (def %work (Str8 append "/tmp/x-bundle-index." (Str8 str (Sys getpid))))
 
-; What is wrong with installing name, or nil.
+; What is wrong with installing name, or nil. Each install leaves the archives
+; it read as garbage, collected here before the next.
 (def %row-fault
   (fn (_ name)
+    (Heap collect)
     (guard (e (Err text e))
       (let ((path (install! name (Str8 append %work "/" name))))
         (if (str=? (Path basename path) name) ()
