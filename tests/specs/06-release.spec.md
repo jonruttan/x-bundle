@@ -87,9 +87,27 @@ spec host.
 (def no-repo (spec-raise (fn (_) (release! src "v1" out ()))))
 (File write-all (Str8 append src "/bundle.xon") "(name \"loc\")\n(repository \"o\")\n")
 (def bad-repo (spec-raise (fn (_) (release! src "v1" out ()))))
-(File write-all (Str8 append src "/bundle.xon") "(name \"other\")\n(repository \"o/x-loc\")\n")
+(File write-all (Str8 append src "/bundle.xon") "(name \"other\")\n(entry run)\n(repository \"o/x-loc\")\n")
 (def no-lib (spec-raise (fn (_) (release! src "v1" out ()))))
-(write (list bad-tag no-repo bad-repo (Str8 starts? "bundle: no lib/other in " no-lib) (File exists? out)))
+(File write-all (Str8 append src "/bundle.xon") "(name \"loc\")\n(repository \"o/x-loc\")\n")
+(File unlink (Str8 append src "/lib/loc/m.x"))
+(def no-module (spec-raise (fn (_) (release! src "v1" out ()))))
+(write (list bad-tag no-repo bad-repo (Str8 starts? "bundle: no lib/other in " no-lib)
+             (Str8 starts? "bundle: no module under lib/ in " no-module) (File exists? out)))
 ```
 ---
-    ("bundle: not a tag: v/1" "bundle: bundle.xon has no (repository \"OWNER/REPO\") row: add the one it is kept in, or give --repository" "bundle: not an OWNER/REPO: o" #t #f)
+    ("bundle: not a tag: v/1" "bundle: bundle.xon has no (repository \"OWNER/REPO\") row: add the one it is kept in, or give --repository" "bundle: not an OWNER/REPO: o" #t #t #f)
+
+### a library's modules may be in a directory of another name
+
+```bundle
+(def dir (spec-host!))
+(def src (spec-release-source! "loc"))
+(File write-all (Str8 append src "/bundle.xon") "(name \"loc-kit\")\n(dialect he)\n(repository \"o/x-loc\")\n")
+(def out (Str8 append spec-root "/host/o/x-loc/releases/download/v1"))
+(release! src "v1" out ())
+(def path (install! (Str8 append "file://" out "/bundle.pin.xon") dir))
+(write (list (installed dir) (File exists? (Str8 append path "/lib/loc/m.x"))))
+```
+---
+    ((("loc-kit" . "v1")) #t)

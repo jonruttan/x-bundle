@@ -168,8 +168,10 @@ holds `bundle.xon`, `lib/`, the payload, and `LICENSE` and `README.md` where the
 bundle has them, under `REPO-TAG/`, with a file `version` holding the tag.
 It is packed from the directory as it is, and says each path it packs; a
 name starting with `.` is left out. Members carry no time or owner, so the
-same files give the same bytes. Publishing the three files at that release
-is left to the author.
+same files give the same bytes. A bundle with no module under `lib/` is
+refused, and so is one with an `(entry ...)` row and no `lib/NAME/`. A
+library's modules may be in a directory of another name. Publishing the three
+files at that release is left to the author.
 
 ## The index
 
